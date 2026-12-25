@@ -14,12 +14,13 @@ An agent that makes the phone call you keep putting off, in the other person's l
 
 ## Layout
 
-Planned, not created yet. It depends on the stack decision.
+Planned, not created yet. The stack is TypeScript and Next.js.
 
 ```text
 apps/web/            Next.js app: screens, and server routes in app/api
 packages/core/       Shared types, call planning, report writing
 packages/sarvam/     The only code that talks to Sarvam
+docs/                Agent instructions to paste into Sarvam
 ```
 
 ## Commands

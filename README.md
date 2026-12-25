@@ -1,6 +1,4 @@
-# Untitled call agent
-
-> Working title. The product name is not chosen yet.
+# Vakta
 
 **An agent that makes the phone call you keep putting off, in the other person's language.**
 
@@ -10,7 +8,7 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 
 ## Status
 
-**Planning, 25 December 2026.** There is no app to run in this repository yet. Progress is tracked in [.plan](.plan/README.md).
+**Planning, 25 December 2026.** There is no app to run in this repository yet.
 
 ## Why
 
@@ -18,7 +16,7 @@ Many people in India live in cities where they don't speak the local language. T
 
 ## How it will work
 
-1. You enter the chore, who to call, and the language they speak.
+1. You type or speak the chore, and enter who to call and the language they speak.
 2. The app shows the agent's opening line and what it will try to settle. Nothing is dialled until you approve it.
 3. The agent makes the call and holds the conversation.
 4. You see done, partly done or not done, a short summary, any agreed details, and the transcript.
@@ -51,11 +49,11 @@ Our server: plans the call, holds the API keys, writes the report
    +-- Voice Agents --> phone call, or browser call
 ```
 
-The assumed stack is TypeScript and Next.js. It is [not confirmed yet](.plan/decisions.md).
+The stack is TypeScript and Next.js, with a Neon Postgres database.
 
 ## Setup
 
-Setup steps will be added with the first runnable version, in [phase 1](.plan/phase-1-ui.md).
+Setup steps will be added with the first runnable version.
 
 ## Privacy
 
@@ -67,8 +65,6 @@ Setup steps will be added with the first runnable version, in [phase 1](.plan/ph
 
 | File | What it is for |
 | --- | --- |
-| [.plan/README.md](.plan/README.md) | The build plan, in phases from UI to backend to submission |
-| [.plan/decisions.md](.plan/decisions.md) | What is decided, assumed and still open |
+| [docs/agent-instructions.md](docs/agent-instructions.md) | The voice agent instructions to paste into Sarvam |
 | [AGENTS.md](AGENTS.md) | Rules for AI coding agents working here |
 | [CLAUDE.md](CLAUDE.md) | Loads those rules into Claude Code |
-| [.plan/subagents.md](.plan/subagents.md) | How to split work between subagents |
