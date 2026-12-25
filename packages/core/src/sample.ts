@@ -1,3 +1,4 @@
+import { lastFour } from "./phone.ts";
 import type { Language } from "./languages.ts";
 import type { CallPlan, CallRecord, CallRequest, CallType, FinalStatus, TranscriptLine } from "./types.ts";
 
@@ -56,7 +57,6 @@ export function samplePlan(request: CallRequest): CallPlan {
       en: "What exactly should Veer ask or tell them?",
     }[reportLanguage],
     task: request.chore.trim(),
-    knownFacts: request.approved ? [request.approved] : [],
     goals: GOALS[callType].map((goal) => goal[callLanguage]),
     goalsForUser: GOALS[callType].map((goal) => goal[reportLanguage]),
     openingLine: opening[callLanguage],
@@ -164,19 +164,21 @@ const REFUSED: Story = {
   ],
 };
 
-const STATUS: Record<Scenario, FinalStatus> = {
+export const STATUS: Record<Scenario, FinalStatus> = {
   answered: "ended", partly: "ended", refused: "ended", silent: "ended", report_failed: "ended",
   no_answer: "no_answer", busy: "busy", dropped: "dropped", failed: "failed",
 };
 
 export function sampleCall(request: CallRequest, scenario: Scenario, id: string, createdAt: string): CallRecord {
   const { callLanguage: spoken, reportLanguage: read } = request;
-  const { phoneNumber: _dropped, ...saved } = request;
+  const { phoneNumber, ...saved } = request;
   const line = (who: TranscriptLine["who"], text: Both): TranscriptLine => ({
     who, text: text[spoken], meaning: spoken === read ? null : text[read],
   });
   const opening = line("agent", OPENING[request.callType](request.userName));
-  const record: CallRecord = { id, createdAt, request: saved, status: STATUS[scenario], report: null, lines: [] };
+  const record: CallRecord = {
+    id, createdAt, request: saved, phoneLast4: lastFour(phoneNumber ?? ""), status: STATUS[scenario], report: null, lines: [],
+  };
 
   if (scenario === "no_answer" || scenario === "busy" || scenario === "failed") return record;
   if (scenario === "silent") return { ...record, lines: [opening] };

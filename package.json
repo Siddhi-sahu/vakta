@@ -17,6 +17,7 @@
     "start": "npm run start -w @vakta/web",
     "db:migrate": "npm run db:migrate -w @vakta/web",
     "test": "node --test \"packages/*/src/**/*.test.ts\" \"apps/web/lib/**/*.test.ts\"",
+    "test:live": "node --test scripts/live.test.ts",
     "check": "npm run check --workspaces --if-present"
   },
   "devDependencies": {

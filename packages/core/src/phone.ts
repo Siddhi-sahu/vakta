@@ -5,6 +5,8 @@ export function toIndianMobile(input: string): string | null {
   return match ? `+91${match[1]}` : null;
 }
 
-export function maskPhone(phone: string): string {
-  return `+91 ••••••${phone.slice(-4)}`;
+export const lastFour = (phone: string): string => phone.slice(-4);
+
+export function maskPhone(lastFourDigits: string): string {
+  return `+91 ••••••${lastFourDigits}`;
 }

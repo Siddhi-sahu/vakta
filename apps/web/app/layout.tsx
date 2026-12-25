@@ -3,7 +3,9 @@ import type { Metadata, Viewport } from "next";
 import { Figtree, Mukta, Tiro_Devanagari_Hindi } from "next/font/google";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
+import { ApiProvider } from "@/components/api";
 import { LanguageProvider } from "@/components/language";
+import { isRehearsal } from "@/lib/rehearse";
 import "./globals.css";
 
 // One serif for headings in both scripts. Body text uses Figtree, and Mukta for Hindi letters.
@@ -22,7 +24,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const language = isLanguage(saved) ? saved : "en";
   return (
     <html lang={LANGUAGES[language].tag} className={`${display.variable} ${latin.variable} ${hindi.variable}`}>
-      <body><LanguageProvider initial={language}>{children}</LanguageProvider></body>
+      <body><ApiProvider rehearsal={isRehearsal()}><LanguageProvider initial={language}>{children}</LanguageProvider></ApiProvider></body>
     </html>
   );
 }

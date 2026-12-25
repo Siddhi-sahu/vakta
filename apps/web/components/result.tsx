@@ -1,9 +1,11 @@
 "use client";
 
 import { LANGUAGES, type CallRecord, type CallType } from "@vakta/core";
+import type { ReactNode } from "react";
 import { Icon, type IconName } from "./icons";
 import { useLanguage } from "./language";
 import { Listen } from "./listen";
+import { Terms } from "./chore-form";
 import { Screen, Title } from "./shell";
 
 const OUTCOME_ICON = { done: "check", partly: "half", not_done: "cross" } satisfies Record<string, IconName>;
@@ -21,13 +23,13 @@ export function describe(call: CallRecord, t: ReturnType<typeof useLanguage>["t"
 }
 
 /** `onNext` gets the type of follow-up call, or nothing to prepare the same call again. */
-export function Result({ call, focus = false, onNext }: {
-  call: CallRecord; focus?: boolean; onNext: (next?: CallType) => void;
+export function Result({ call, focus = false, busy = false, problem, onNext }: {
+  call: CallRecord; focus?: boolean; busy?: boolean; problem?: ReactNode; onNext: (next?: CallType) => void;
 }) {
   const { t } = useLanguage();
   const { report, request } = call;
   const { icon, label, title, help } = describe(call, t);
-  const aloud = [title, help, report && `${t.nextStep}: ${report.nextStep}`].filter(Boolean).join(". ");
+  const aloud = [title, help, report?.offer && t.notBooked, report && `${t.nextStep}: ${report.nextStep}`].filter(Boolean).join(". ");
   const canCheckLater = request.callType === "confirm" && report?.outcome === "done";
 
   return (
@@ -37,14 +39,16 @@ export function Result({ call, focus = false, onNext }: {
       <p className="lead">{help}</p>
       <Listen text={aloud} language={request.reportLanguage} />
     </>}>
+      {problem}
+      {report?.offer && <><Terms label={t.offerTitle}>{report.offer}</Terms><p>{t.notBooked}</p></>}
       {report && report.facts.length > 0 && <>
         <h2>{t.agreed}</h2>
-        <dl>{report.facts.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
+        <dl>{report.facts.map((fact) => <div key={fact.label + fact.value}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
       </>}
       {report && <><h2>{t.nextStep}</h2><p>{report.nextStep}</p></>}
       <div className="actions">
-        {report?.offer && <button className="primary" type="button" onClick={() => onNext("confirm")}><Icon name="check" />{t.confirmOffer}</button>}
-        {canCheckLater && <button className="primary" type="button" onClick={() => onNext("check_done")}><Icon name="clock" />{t.checkDone}</button>}
+        {report?.offer && <button className="primary" type="button" disabled={busy} onClick={() => onNext("confirm")}><Icon name="check" />{busy ? t.preparing : t.confirmOffer}</button>}
+        {canCheckLater && <button className="primary" type="button" disabled={busy} onClick={() => onNext("check_done")}><Icon name="clock" />{busy ? t.preparing : t.checkDone}</button>}
         {!report && <button className="primary" type="button" onClick={() => onNext()}><Icon name="phone" />{t.callAgain}</button>}
         {/* A plain link, so the form starts empty. */}
         <a className="secondary" href="/new"><Icon name="plus" />{t.anotherCall}</a>

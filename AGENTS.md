@@ -14,7 +14,7 @@ An agent that makes the phone call you keep putting off, in the other person's l
 
 ## Layout
 
-The stack is TypeScript, Next.js, Prisma 7 on Neon, and Better Auth. `packages/sarvam` comes in phase 2.
+The stack is TypeScript, Next.js, Prisma 7 on Neon, and Better Auth.
 
 ```text
 apps/web/            Next.js app: screens, and server routes in app/api
@@ -29,7 +29,8 @@ docs/                Agent instructions to paste into Sarvam
 | --- | --- |
 | `npm run dev` | Runs the app |
 | `npm run rehearse` | Runs the app on sample data, with no keys |
-| `npm test` | Runs the tests |
+| `npm test` | Runs the tests, with no network |
+| `npm run test:live` | Tests plans, reports and speech on live Sarvam. Uses a few credits and places no calls. Wait a minute between runs, or Sarvam returns 429 |
 | `npm run check` | Type checks and lints |
 | `npm run build` | Builds for production |
 | `npm run db:migrate` | Applies database migrations to the database in `.env` |
@@ -49,7 +50,8 @@ docs/                Agent instructions to paste into Sarvam
 - Check Sarvam's docs before using an API: https://docs.sarvam.ai (add `.md` to a page's address for plain text, or see `/llms.txt`). Don't guess field names.
 - Say what was tested, and against what. "Works on sample data" and "works on live Sarvam" are different claims.
 - Keep changes small and within the current phase. Put new ideas in the decisions inbox.
-- Every private page or route calls `requireUser()` or `getUser()` from `apps/web/lib/user.ts` first.
+- Every private page calls `requireUser()` from `apps/web/lib/user.ts` first. Every private API route is wrapped in `privateRoute()` from `apps/web/lib/route.ts`.
+- Anything that spends Sarvam credits goes through `withinLimit()` in `apps/web/lib/usage.ts`. The limits are in `limits.ts`.
 - All words on screen live in `apps/web/lib/copy.ts`, in Hindi and English.
 - Prefer few dependencies. Explain any new one.
 

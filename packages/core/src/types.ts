@@ -25,7 +25,6 @@ export interface CallPlan {
   clear: boolean;
   question: string | null;
   task: string;
-  knownFacts: string[];
   /** In the call language. */
   goals: string[];
   /** The same goals in the user's language. */
@@ -64,13 +63,39 @@ export interface CallReport {
   offer: string | null;
 }
 
-/** One finished call. The phone number is left out on purpose. */
+/** A request as the browser sees it, without the phone number. */
+export type PublicRequest = Omit<CallRequest, "phoneNumber">;
+
+/** One finished call. Only the end of the phone number is included. */
 export interface CallRecord {
   id: string;
   createdAt: string;
-  request: Omit<CallRequest, "phoneNumber">;
+  request: PublicRequest;
+  phoneLast4: string;
   status: FinalStatus;
   /** Null when nobody answered, or when the report could not be written. */
   report: CallReport | null;
   lines: TranscriptLine[];
+}
+
+/** What the browser sends to prepare a call. */
+export interface PlanInput {
+  callType: CallType;
+  chore: string;
+  userName: string;
+  contactName: string;
+  callLanguage: Language;
+  reportLanguage: Language;
+  /** Null when following up a past call, to use its saved number. */
+  phoneNumber: string | null;
+  /** The call being followed up. `confirm` and `check_done` always need one. */
+  fromCallId: string | null;
+}
+
+/** A plan the server has saved. Approving it uses the id, so the browser can't change what was approved. */
+export interface PreparedCall {
+  id: string;
+  request: PublicRequest;
+  phoneLast4: string;
+  plan: CallPlan;
 }

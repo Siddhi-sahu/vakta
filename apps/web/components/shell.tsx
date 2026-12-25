@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { signOut } from "@/app/actions";
+import { useApi } from "./api";
 import { Icon } from "./icons";
 import { LanguageSwitch, useLanguage } from "./language";
 
 export function Shell({ signedIn, children }: { signedIn: boolean; children: ReactNode }) {
   const { t } = useLanguage();
+  const { rehearsal } = useApi();
   return (
     <div className={signedIn ? undefined : "glow"}>
       <header className="top">
@@ -22,7 +24,7 @@ export function Shell({ signedIn, children }: { signedIn: boolean; children: Rea
           </nav>
         )}
       </header>
-      {signedIn && <p className="sample">{t.sampleData}</p>}
+      {signedIn && <p className="sample">{rehearsal ? t.sampleData : t.practice}</p>}
       <main>{children}</main>
     </div>
   );
@@ -36,6 +38,11 @@ export function Screen({ board, children }: { board: ReactNode; children: ReactN
       <div className="sheet">{children}</div>
     </div>
   );
+}
+
+export function Loading() {
+  const { t } = useLanguage();
+  return <p role="status">{t.loading}</p>;
 }
 
 /** Moves focus to the new heading when the step changes, so keyboards and screen readers follow. */
