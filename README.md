@@ -68,3 +68,7 @@ Setup steps will be added with the first runnable version.
 | [docs/agent-instructions.md](docs/agent-instructions.md) | The voice agent instructions to paste into Sarvam |
 | [AGENTS.md](AGENTS.md) | Rules for AI coding agents working here |
 | [CLAUDE.md](CLAUDE.md) | Loads those rules into Claude Code |
+
+## License
+
+[MIT](LICENSE)
