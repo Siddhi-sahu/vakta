@@ -8,7 +8,7 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 
 ## Status
 
-**Planning, 25 December 2026.** There is no app to run in this repository yet.
+**26 December 2026.** All screens work on sample data, and Google sign-in is set up. The app doesn't place real calls yet.
 
 ## Why
 
@@ -49,11 +49,33 @@ Our server: plans the call, holds the API keys, writes the report
    +-- Voice Agents --> phone call, or browser call
 ```
 
-The stack is TypeScript and Next.js, with a Neon Postgres database.
+The stack is TypeScript and Next.js, with a Neon Postgres database. Prisma handles the database, and Better Auth handles Google sign-in.
 
 ## Setup
 
-Setup steps will be added with the first runnable version.
+You need Node 22.18 or newer.
+
+**Try it on sample data.** This needs no keys, and no phone rings:
+
+```bash
+npm install
+npm run rehearse
+```
+
+Open http://localhost:3000.
+
+**Run it with real sign-in:**
+
+1. Copy `.env.example` to `.env` and fill it in. For now you need `DATABASE_URL` and the Google and Better Auth settings.
+2. In Google Cloud, add `http://localhost:3000/api/auth/callback/google` as a redirect address.
+3. Create the login tables, then start the app:
+
+```bash
+npm run db:migrate
+npm run dev
+```
+
+`npm test` runs the tests, and `npm run check` checks types and lints.
 
 ## Privacy
 
@@ -65,6 +87,8 @@ Setup steps will be added with the first runnable version.
 
 | File | What it is for |
 | --- | --- |
+| [apps/web](apps/web) | The Next.js app |
+| [packages/core](packages/core) | Shared types and sample data |
 | [docs/agent-instructions.md](docs/agent-instructions.md) | The voice agent instructions to paste into Sarvam |
 | [AGENTS.md](AGENTS.md) | Rules for AI coding agents working here |
 | [CLAUDE.md](CLAUDE.md) | Loads those rules into Claude Code |

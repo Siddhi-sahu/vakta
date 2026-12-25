@@ -14,7 +14,7 @@ An agent that makes the phone call you keep putting off, in the other person's l
 
 ## Layout
 
-Planned, not created yet. The stack is TypeScript and Next.js.
+The stack is TypeScript, Next.js, Prisma 7 on Neon, and Better Auth. `packages/sarvam` comes in phase 2.
 
 ```text
 apps/web/            Next.js app: screens, and server routes in app/api
@@ -25,14 +25,14 @@ docs/                Agent instructions to paste into Sarvam
 
 ## Commands
 
-None yet. Phase 1 should create these, then update this section:
-
 | Command | Does |
 | --- | --- |
 | `npm run dev` | Runs the app |
 | `npm run rehearse` | Runs the app on sample data, with no keys |
 | `npm test` | Runs the tests |
 | `npm run check` | Type checks and lints |
+| `npm run build` | Builds for production |
+| `npm run db:migrate` | Applies database migrations to the database in `.env` |
 
 ## Hard rules
 
@@ -49,6 +49,8 @@ None yet. Phase 1 should create these, then update this section:
 - Check Sarvam's docs before using an API: https://docs.sarvam.ai (add `.md` to a page's address for plain text, or see `/llms.txt`). Don't guess field names.
 - Say what was tested, and against what. "Works on sample data" and "works on live Sarvam" are different claims.
 - Keep changes small and within the current phase. Put new ideas in the decisions inbox.
+- Every private page or route calls `requireUser()` or `getUser()` from `apps/web/lib/user.ts` first.
+- All words on screen live in `apps/web/lib/copy.ts`, in Hindi and English.
 - Prefer few dependencies. Explain any new one.
 
 ## Before you finish
