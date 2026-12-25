@@ -1,16 +1,19 @@
 "use client";
 
-import { SAMPLE_CHORE } from "@vakta/core";
 import { useEffect, useRef, useState } from "react";
+import { DAILY_LIMITS } from "@/lib/limits";
+import type { Problem } from "@/lib/problem";
+import { problemOf, useApi } from "./api";
 import { Icon } from "./icons";
 import { useLanguage } from "./language";
 
-/** Sarvam's quick speech to text takes up to 30 seconds. */
-const LIMIT = 30;
-type State = "idle" | "waiting" | "recording" | "done" | "limit" | "blocked" | "missing";
+/** Sarvam's quick speech to text takes up to 30 seconds. Stopping a little early keeps every recording inside that. */
+const LIMIT = 28;
+type State = "idle" | "waiting" | "recording" | "writing" | "done" | "stopped" | "blocked" | "missing" | Problem;
 
 export function Mic({ onText }: { onText: (text: string) => void }) {
   const { t, language } = useLanguage();
+  const api = useApi();
   const [state, setState] = useState<State>("idle");
   const [left, setLeft] = useState(LIMIT);
   const recorder = useRef<MediaRecorder | null>(null);
@@ -24,17 +27,24 @@ export function Mic({ onText }: { onText: (text: string) => void }) {
     };
   }, []);
 
-  function finish(reason: "done" | "limit") {
-    release(recorder.current);
+  async function finish(reason: "done" | "stopped") {
+    const current = recorder.current;
+    if (!current) return;
     recorder.current = null;
-    setState(reason);
-    // Phase 2 sends the recording to our server here. For now it is thrown away.
-    onText(SAMPLE_CHORE[language]);
+    setState("writing");
+    try {
+      const text = await api.transcribe(await stop(current), language);
+      if (!mounted.current) return;
+      onText(text);
+      setState(reason);
+    } catch (error) {
+      if (mounted.current) setState(problemOf(error));
+    }
   }
 
   useEffect(() => {
     if (state !== "recording") return;
-    const timer = setTimeout(() => (left <= 1 ? finish("limit") : setLeft(left - 1)), 1000);
+    const timer = setTimeout(() => (left <= 1 ? void finish("stopped") : setLeft(left - 1)), 1000);
     return () => clearTimeout(timer);
   });
 
@@ -55,22 +65,41 @@ export function Mic({ onText }: { onText: (text: string) => void }) {
     }
   }
 
-  const recording = state === "recording";
-  const message = {
-    idle: "", waiting: t.micWaiting, recording: "", done: t.micDone, limit: t.micLimit,
-    blocked: t.micBlocked, missing: t.micMissing,
-  }[state];
+  function message(): string {
+    switch (state) {
+      case "idle": case "recording": return "";
+      case "waiting": return t.micWaiting;
+      case "writing": return t.micWriting;
+      case "done": return api.rehearsal ? t.micSample : t.micDone;
+      case "stopped": return `${t.micLimit} ${api.rehearsal ? t.micSample : t.micDone}`;
+      case "blocked": return t.micBlocked;
+      case "missing": return t.micMissing;
+      case "limit": return t.limits.recording(DAILY_LIMITS.recording);
+      default: return t.problem[state];
+    }
+  }
 
+  const recording = state === "recording";
   return (
     <div className="mic">
-      <button type="button" className={recording ? "mic-button recording" : "mic-button"} disabled={state === "waiting"} onClick={recording ? () => finish("done") : start}>
+      <button type="button" className={recording ? "mic-button recording" : "mic-button"} disabled={state === "waiting" || state === "writing"} onClick={recording ? () => void finish("done") : start}>
         <span className="mic-disc"><Icon name={recording ? "stop" : "mic"} size={56} /></span>
         {recording ? t.stop : t.speak}
       </button>
       {recording && <p className="mic-time" role="timer">{t.micSeconds(left)}</p>}
-      <p role="status">{message}</p>
+      <p role="status">{message()}</p>
     </div>
   );
+}
+
+/** Stops recording and returns the sound. */
+function stop(recorder: MediaRecorder): Promise<Blob> {
+  return new Promise((resolve) => {
+    const parts: Blob[] = [];
+    recorder.ondataavailable = (event) => parts.push(event.data);
+    recorder.onstop = () => resolve(new Blob(parts, { type: recorder.mimeType }));
+    release(recorder);
+  });
 }
 
 function release(recorder: MediaRecorder | null) {

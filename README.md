@@ -8,7 +8,7 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 
 ## Status
 
-**26 December 2026.** All screens work on sample data, and Google sign-in is set up. The app doesn't place real calls yet.
+**26 December 2026.** Speech, call plans, reports and saved calls run on live Sarvam. The conversation itself is still a practice one, written by Sarvam 105B, so no phone rings yet.
 
 ## Why
 
@@ -32,6 +32,8 @@ We are testing in Hindi and English only. More languages come later.
 
 | Step | Sarvam product |
 | --- | --- |
+| Turn a spoken chore into text | Saaras speech to text |
+| Read the check and result screens aloud | Bulbul text to speech |
 | Turn the chore into a call plan and opening line | Sarvam 105B |
 | Hold the live conversation | Voice Agents |
 | Fetch the transcript after the call | Voice Agents analytics API |
@@ -64,23 +66,27 @@ npm run rehearse
 
 Open http://localhost:3000.
 
-**Run it with real sign-in:**
+**Run it with real sign-in and Sarvam:**
 
-1. Copy `.env.example` to `.env` and fill it in. For now you need `DATABASE_URL` and the Google and Better Auth settings.
+1. Copy `.env.example` to `.env` and fill it in. For now you need `DATABASE_URL`, `SARVAM_API_KEY`, `PHONE_ENCRYPTION_KEY`, and the Google and Better Auth settings.
 2. In Google Cloud, add `http://localhost:3000/api/auth/callback/google` as a redirect address.
-3. Create the login tables, then start the app:
+3. Create the database tables, then start the app:
 
 ```bash
 npm run db:migrate
 npm run dev
 ```
 
-`npm test` runs the tests, and `npm run check` checks types and lints.
+`npm test` runs the tests, and `npm run check` checks types and lints. `npm run test:live` tests against live Sarvam and uses a few credits.
+
+Each user gets 5 recordings, 10 read alouds, 5 call plans and 5 practice calls a day. Change this in [limits.ts](apps/web/lib/limits.ts).
 
 ## Privacy
 
 - The agent says at the start that it is an automated assistant, and who it is calling for.
 - API keys stay on the server.
+- Users see only their own calls, and can delete them. Calls older than 30 days are hidden, then deleted the next time anyone uses the app.
+- Phone numbers are encrypted in the database. The browser only gets the last 4 digits back.
 - Phone numbers and real transcripts are never committed here.
 
 ## In this repository
@@ -88,7 +94,8 @@ npm run dev
 | File | What it is for |
 | --- | --- |
 | [apps/web](apps/web) | The Next.js app |
-| [packages/core](packages/core) | Shared types and sample data |
+| [packages/core](packages/core) | Shared types, call plans, reports and sample data |
+| [packages/sarvam](packages/sarvam) | The only code that talks to Sarvam |
 | [docs/agent-instructions.md](docs/agent-instructions.md) | The voice agent instructions to paste into Sarvam |
 | [AGENTS.md](AGENTS.md) | Rules for AI coding agents working here |
 | [CLAUDE.md](CLAUDE.md) | Loads those rules into Claude Code |

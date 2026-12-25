@@ -16,6 +16,7 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@vakta/core": "*",
+    "@vakta/sarvam": "*",
     "better-auth": "^1.7.32",
     "next": "^16.5.3",
     "prisma": "^7.10.1",

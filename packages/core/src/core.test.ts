@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { LANGUAGE_CODES, SCENARIOS, sampleCall, samplePlan, toIndianMobile, maskPhone } from "./index.ts";
+import { LANGUAGE_CODES, SCENARIOS, sampleCall, samplePlan, toIndianMobile, lastFour, maskPhone } from "./index.ts";
 import type { CallRequest, CallType } from "./index.ts";
 
 const request: CallRequest = {
@@ -22,7 +22,7 @@ test("rejects anything else", () => {
 });
 
 test("masks all but the last four digits", () => {
-  assert.equal(maskPhone("+919999991234"), "+91 ••••••1234");
+  assert.equal(maskPhone(lastFour("+91" + "9".repeat(6) + "1234")), "+91 ••••••1234");
 });
 
 test("asks a question when the chore is too short", () => {

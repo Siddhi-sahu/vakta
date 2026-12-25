@@ -1,22 +1,47 @@
 "use client";
 
-import { LANGUAGES } from "@vakta/core";
+import { LANGUAGES, type CallRecord } from "@vakta/core";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { deleteCall, useCalls } from "@/lib/calls";
+import { useState } from "react";
+import type { Problem } from "@/lib/problem";
+import { ProblemNote, problemOf, useApi } from "./api";
 import { Icon } from "./icons";
 import { useLanguage } from "./language";
 import { describe, Result } from "./result";
-import { Screen, Title } from "./shell";
+import { Loading, Screen, Title } from "./shell";
+import { useLoaded } from "./use-loaded";
 
 export function History() {
+  const { t } = useLanguage();
+  const api = useApi();
+  const loaded = useLoaded(api.list, "calls");
+  if (loaded.state === "ready") return <CallList initial={loaded.value} />;
+  return <Screen board={<Title>{t.historyTitle}</Title>}>{loaded.state === "problem" ? <ProblemNote problem={loaded.problem} /> : <Loading />}</Screen>;
+}
+
+function CallList({ initial }: { initial: CallRecord[] }) {
   const { t, language } = useLanguage();
-  const calls = useCalls();
-  if (!calls) return null;
+  const api = useApi();
+  const [calls, setCalls] = useState(initial);
+  const [problem, setProblem] = useState<Problem | null>(null);
+
+  async function remove(id: string) {
+    if (!window.confirm(t.removeConfirm)) return;
+    setProblem(null);
+    try {
+      await api.remove(id);
+      setCalls((now) => now.filter((call) => call.id !== id));
+    } catch (error) {
+      setProblem(problemOf(error));
+    }
+  }
+
   const date = new Intl.DateTimeFormat(LANGUAGES[language].tag, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
   return (
-    <Screen board={<><Title>{t.historyTitle}</Title><p className="lead">{calls.length ? t.historyNote : t.historyEmpty}</p></>}>
+    <Screen board={<><Title>{t.historyTitle}</Title><p className="lead">{calls.length === 0 ? t.historyEmpty : api.rehearsal ? t.historySample : t.historyNote}</p></>}>
+      {problem && <ProblemNote problem={problem} />}
       {calls.length === 0
         ? <Link className="primary" href="/new"><Icon name="plus" />{t.newCall}</Link>
         : (
@@ -29,7 +54,7 @@ export function History() {
                     <Icon name={icon} />
                     <span><b>{title}</b><span className="hint">{call.request.contactName}, {date.format(new Date(call.createdAt))}</span></span>
                   </Link>
-                  <button type="button" aria-label={`${t.remove}: ${title}`} onClick={() => window.confirm(t.removeConfirm) && deleteCall(call.id)}><Icon name="trash" /></button>
+                  <button type="button" aria-label={`${t.remove}: ${title}`} onClick={() => remove(call.id)}><Icon name="trash" /></button>
                 </li>
               );
             })}
@@ -42,11 +67,11 @@ export function History() {
 export function PastCall({ id }: { id: string }) {
   const { t } = useLanguage();
   const router = useRouter();
-  const calls = useCalls();
-  if (!calls) return null;
-  const call = calls.find((item) => item.id === id);
-  if (!call) {
-    return <Screen board={<Title>{t.notFound}</Title>}><Link className="secondary" href="/history">{t.back}</Link></Screen>;
+  const api = useApi();
+  const loaded = useLoaded(() => api.find(id), id);
+  if (loaded.state === "loading") return <Loading />;
+  if (loaded.state === "problem") {
+    return <Screen board={<Title>{t.problem[loaded.problem]}</Title>}><Link className="secondary" href="/history">{t.back}</Link></Screen>;
   }
-  return <Result call={call} onNext={(next) => router.push(`/new?from=${id}${next ? `&next=${next}` : ""}`)} />;
+  return <Result call={loaded.value} onNext={(next) => router.push(`/new?from=${id}${next ? `&next=${next}` : ""}`)} />;
 }

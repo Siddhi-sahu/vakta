@@ -19,6 +19,8 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  calls         Call[]
+  usage         Usage[]
 
   @@map("user")
 }
@@ -68,4 +70,40 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+/// One prepared call. It is `planned` until the user approves it, then `running`, then a final CallStatus.
+model Call {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  status     String
+  /// PublicRequest. Never holds the phone number.
+  request    Json
+  /// Encrypted with PHONE_ENCRYPTION_KEY.
+  phone      String
+  phoneLast4 String
+  /// CallPlan
+  plan       Json
+  /// CallReport, or null
+  report     Json?
+  /// TranscriptLine[]
+  lines      Json     @default("[]")
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("call")
+}
+
+/// How often each user used something on one day, in India's time.
+model Usage {
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day    String
+  kind   String
+  count  Int
+
+  @@id([userId, day, kind])
+  @@map("usage")
 }
