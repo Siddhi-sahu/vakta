@@ -1,6 +1,7 @@
 "use client";
 
 import { SAMPLE_CHORE } from "@vakta/core";
+import Link from "next/link";
 import { useFormStatus } from "react-dom";
 import { signIn } from "@/app/actions";
 import { Icon } from "./icons";
@@ -27,6 +28,7 @@ export function Welcome({ failed }: { failed: boolean }) {
         <li className="agent"><b>{t.exampleGet}</b><p>{RESULT[language]}</p></li>
       </ol>
       <p>{t.youDecide}</p>
+      <p><Link href="/privacy">{t.privacy.title}</Link></p>
     </Screen>
   );
 }

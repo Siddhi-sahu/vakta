@@ -9,7 +9,7 @@ import { ApiProblem } from "./problem";
 import { getSarvam } from "./sarvam";
 import { decrypt } from "./secret-text";
 import { settings } from "./settings";
-import { giveBack, take } from "./usage";
+import { giveBack, giveBackShared, take, takeShared } from "./usage";
 
 function getCaller(): Caller {
   const set = settings(
@@ -22,6 +22,19 @@ function getCaller(): Caller {
     appVersion, connectionId: set.SARVAM_CONNECTION_ID, agentPhone: set.SARVAM_AGENT_PHONE,
   });
 }
+
+/** One call uses up one for the person and one for everyone. */
+async function takeCall(userId: string) {
+  if (!(await take(userId, "phone_call"))) throw new ApiProblem("limit");
+  try {
+    if (!(await takeShared("phone_call"))) throw new ApiProblem("all_used");
+  } catch (error) {
+    await giveBack(userId, "phone_call");
+    throw error;
+  }
+}
+
+const giveBackCall = (userId: string) => Promise.all([giveBack(userId, "phone_call"), giveBackShared("phone_call")]);
 
 /** Rings the person, once. The plan leaves `planned` before anything is sent, and never goes back. */
 export async function dialCall(userId: string, id: string): Promise<CallRecord> {
@@ -36,7 +49,7 @@ export async function dialCall(userId: string, id: string): Promise<CallRecord> 
   const request = call.request as unknown as PublicRequest;
   const plan = call.plan as unknown as CallPlan;
 
-  if (!(await take(userId, "phone_call"))) throw new ApiProblem("limit");
+  await takeCall(userId);
   const startedAt = new Date();
   let claimed = 0;
   try {
@@ -45,7 +58,7 @@ export async function dialCall(userId: string, id: string): Promise<CallRecord> 
       data: { status: "ringing", real: true, startedAt },
     }));
   } finally {
-    if (claimed === 0) await giveBack(userId, "phone_call");
+    if (claimed === 0) await giveBackCall(userId);
   }
   if (claimed === 0) throw new ApiProblem("already_used");
 
@@ -54,7 +67,7 @@ export async function dialCall(userId: string, id: string): Promise<CallRecord> 
   });
   if (placed.result === "refused") {
     console.error("Sarvam refused a call:", placed.status);
-    await giveBack(userId, "phone_call");
+    await giveBackCall(userId);
     return toRecord(await db.call.update({ where: { id }, data: { status: "failed" } }));
   }
   const now = { ...call, status: "ringing", real: true, startedAt };

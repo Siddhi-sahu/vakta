@@ -115,3 +115,13 @@ model Usage {
   @@id([userId, day, kind])
   @@map("usage")
 }
+
+/// How often everyone together used something on one day. Kept apart from calls, so deleting a call doesn't free a use.
+model SharedUsage {
+  day   String
+  kind  String
+  count Int
+
+  @@id([day, kind])
+  @@map("shared_usage")
+}

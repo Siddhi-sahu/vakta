@@ -8,5 +8,5 @@ export default async function Page({ searchParams }: PageProps<"/">) {
   const { error } = await searchParams;
   // A rehearsal is always signed in, so show this screen anyway.
   if (!isRehearsal() && (await getUser())) redirect("/new");
-  return <Shell signedIn={false}><Welcome failed={error !== undefined} /></Shell>;
+  return <Shell user={null}><Welcome failed={error !== undefined} /></Shell>;
 }

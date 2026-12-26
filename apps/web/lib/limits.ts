@@ -1,5 +1,7 @@
 /** What each user can do in one day. These protect our Sarvam credits, so change them with care. */
 export const DAILY_LIMITS = { recording: 5, read_aloud: 10, plan: 5, practice_call: 5, phone_call: 3, wrong_passcode: 10 } as const;
+/** What everyone together can do in one day, whoever they are. */
+export const SHARED_LIMITS = { phone_call: 15 } as const;
 export type LimitedAction = keyof typeof DAILY_LIMITS;
 
 /** Today's date in India, as YYYY-MM-DD. The limits start again at midnight there. */

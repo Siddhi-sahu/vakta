@@ -204,7 +204,8 @@ function Check({ call, problem, busy, onApprove, onDial, onKind, onEdit }: {
         {real ? (
           <div className="field">
             <label htmlFor="passcode">{t.passcode}</label>
-            <input id="passcode" type="password" autoComplete="off" required maxLength={200} value={passcode} onChange={(e) => setPasscode(e.target.value)} />
+            <input id="passcode" type="password" autoComplete="off" required maxLength={200} value={passcode} onChange={(e) => setPasscode(e.target.value)} aria-describedby="passcode-hint" />
+            <p className="hint" id="passcode-hint">{t.passcodeHint}</p>
           </div>
         ) : (
           <div className="field">

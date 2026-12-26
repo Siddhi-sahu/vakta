@@ -6,7 +6,7 @@ export default async function Page({ searchParams }: PageProps<"/new">) {
   const user = await requireUser();
   const { from, next } = await searchParams;
   return (
-    <Shell signedIn>
+    <Shell user={user}>
       <NewCall userName={user.name} from={typeof from === "string" ? from : undefined} next={typeof next === "string" ? next : undefined} />
     </Shell>
   );
