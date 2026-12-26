@@ -177,7 +177,7 @@ export function sampleCall(request: CallRequest, scenario: Scenario, id: string,
   });
   const opening = line("agent", OPENING[request.callType](request.userName));
   const record: CallRecord = {
-    id, createdAt, request: saved, phoneLast4: lastFour(phoneNumber ?? ""), status: STATUS[scenario], report: null, lines: [],
+    id, createdAt, request: saved, phoneLast4: lastFour(phoneNumber ?? ""), status: STATUS[scenario], real: false, startedAt: null, report: null, lines: [],
   };
 
   if (scenario === "no_answer" || scenario === "busy" || scenario === "failed") return record;

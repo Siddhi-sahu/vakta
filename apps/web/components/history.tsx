@@ -1,6 +1,6 @@
 "use client";
 
-import { LANGUAGES, type CallRecord } from "@vakta/core";
+import { isRunning, LANGUAGES, type CallRecord, type CallType } from "@vakta/core";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -8,6 +8,7 @@ import type { Problem } from "@/lib/problem";
 import { ProblemNote, problemOf, useApi } from "./api";
 import { Icon } from "./icons";
 import { useLanguage } from "./language";
+import { LiveCall } from "./live-call";
 import { describe, Result } from "./result";
 import { Loading, Screen, Title } from "./shell";
 import { useLoaded } from "./use-loaded";
@@ -52,9 +53,9 @@ function CallList({ initial }: { initial: CallRecord[] }) {
                 <li key={call.id}>
                   <Link href={`/history/${call.id}`}>
                     <Icon name={icon} />
-                    <span><b>{title}</b><span className="hint">{call.request.contactName}, {date.format(new Date(call.createdAt))}</span></span>
+                    <span><b>{title}</b><span className="hint">{!call.real && !api.rehearsal && `${t.practiceMark}: `}{call.request.contactName}, {date.format(new Date(call.createdAt))}</span></span>
                   </Link>
-                  <button type="button" aria-label={`${t.remove}: ${title}`} onClick={() => remove(call.id)}><Icon name="trash" /></button>
+                  {!isRunning(call.status) && <button type="button" aria-label={`${t.remove}: ${title}`} onClick={() => remove(call.id)}><Icon name="trash" /></button>}
                 </li>
               );
             })}
@@ -73,5 +74,11 @@ export function PastCall({ id }: { id: string }) {
   if (loaded.state === "problem") {
     return <Screen board={<Title>{t.problem[loaded.problem]}</Title>}><Link className="secondary" href="/history">{t.back}</Link></Screen>;
   }
-  return <Result call={loaded.value} onNext={(next) => router.push(`/new?from=${id}${next ? `&next=${next}` : ""}`)} />;
+  return <Watched initial={loaded.value} onNext={(next) => router.push(`/new?from=${id}${next ? `&next=${next}` : ""}`)} />;
+}
+
+/** Shows a call in progress until it ends, then its result. */
+function Watched({ initial, onNext }: { initial: CallRecord; onNext: (next?: CallType) => void }) {
+  const [call, setCall] = useState(initial);
+  return isRunning(call.status) ? <LiveCall initial={call} onDone={setCall} /> : <Result call={call} focus={call !== initial} onNext={onNext} />;
 }

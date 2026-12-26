@@ -8,7 +8,7 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 
 ## Status
 
-**26 December 2026.** Speech, call plans, reports and saved calls run on live Sarvam. The conversation itself is still a practice one, written by Sarvam 105B, so no phone rings yet.
+**26 December 2026.** The app can place real phone calls, but we have only tested that part against a fake phone service. Everything else runs on live Sarvam, including practice calls, where Sarvam 105B plays the other person and no phone rings.
 
 ## Why
 
@@ -26,7 +26,7 @@ There are two ways to make the call. Both use the same agent and the same result
 - **Phone call:** the agent rings a real number.
 - **Browser call:** someone plays the other person through the laptop's microphone. This is the backup if a calling number isn't ready.
 
-We are testing in Hindi and English only. More languages come later.
+The screens are in Hindi and English, and a call starts in one of those. On a real call, the agent is told to switch if the other person speaks Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu. You get the report and a translation in your own language. We haven't tested switching on a real call yet.
 
 ## Where Sarvam is used
 
@@ -40,7 +40,7 @@ We are testing in Hindi and English only. More languages come later.
 | Write the summary and translate the transcript | Sarvam 105B |
 | Judge done, partly done or not done | Sarvam Prism |
 
-## Planned architecture
+## Architecture
 
 ```text
 Browser: chore form > check screen > call screen > result screen
@@ -77,9 +77,17 @@ npm run db:migrate
 npm run dev
 ```
 
+**Place real calls:**
+
+1. Set up the agent in Sarvam with [docs/agent-instructions.md](docs/agent-instructions.md), and commit it.
+2. Fill in the `SARVAM_AGENT_API_KEY`, `CALL_PASSCODE` and other agent and phone settings in `.env`.
+3. Prepare a call, choose "Real phone call", and enter the passcode.
+
+Each approved plan can ring once. Real calls only go out from 9 AM to 9 PM, India time.
+
 `npm test` runs the tests, and `npm run check` checks types and lints. `npm run test:live` tests against live Sarvam and uses a few credits.
 
-Each user gets 5 recordings, 10 read alouds, 5 call plans and 5 practice calls a day. Change this in [limits.ts](apps/web/lib/limits.ts).
+Each user gets 5 recordings, 10 read alouds, 5 call plans, 5 practice calls and 3 real calls a day. Change this in [limits.ts](apps/web/lib/limits.ts).
 
 ## Privacy
 

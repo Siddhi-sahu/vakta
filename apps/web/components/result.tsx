@@ -1,7 +1,8 @@
 "use client";
 
-import { LANGUAGES, type CallRecord, type CallType } from "@vakta/core";
+import { isRunning, LANGUAGES, SPOKEN_LANGUAGES, type CallRecord, type CallType } from "@vakta/core";
 import type { ReactNode } from "react";
+import { useApi } from "./api";
 import { Icon, type IconName } from "./icons";
 import { useLanguage } from "./language";
 import { Listen } from "./listen";
@@ -18,6 +19,7 @@ export function describe(call: CallRecord, t: ReturnType<typeof useLanguage>["t"
       label: outcome ? t.outcome[outcome] : t.notJudged, title: headline, help: summary,
     };
   }
+  if (isRunning(call.status)) return { icon: "phone" as IconName, label: null, title: t.realRinging(call.request.contactName), help: t.realHint };
   const silent = call.status === "ended" && !call.lines.some((line) => line.who === "contact");
   return { icon: "alert" as IconName, label: null, ...(silent ? t.silent : t.unhappy[call.status]) };
 }
@@ -27,6 +29,7 @@ export function Result({ call, focus = false, busy = false, problem, onNext }: {
   call: CallRecord; focus?: boolean; busy?: boolean; problem?: ReactNode; onNext: (next?: CallType) => void;
 }) {
   const { t } = useLanguage();
+  const { rehearsal } = useApi();
   const { report, request } = call;
   const { icon, label, title, help } = describe(call, t);
   const aloud = [title, help, report?.offer && t.notBooked, report && `${t.nextStep}: ${report.nextStep}`].filter(Boolean).join(". ");
@@ -37,6 +40,7 @@ export function Result({ call, focus = false, busy = false, problem, onNext }: {
       <p className={`outcome ${report?.outcome ?? "problem"}`}><Icon name={icon} size={36} />{label}</p>
       <Title focus={focus}>{title}</Title>
       <p className="lead">{help}</p>
+      {!call.real && !rehearsal && <p className="practice-mark">{t.practice}</p>}
       <Listen text={aloud} language={request.reportLanguage} />
     </>}>
       {problem}
@@ -59,7 +63,7 @@ export function Result({ call, focus = false, busy = false, problem, onNext }: {
           {call.lines.map((line, index) => (
             <li key={index} className={line.who}>
               <b>{line.who === "agent" ? t.veer : request.contactName}</b>
-              <p lang={LANGUAGES[request.callLanguage].tag}>{line.text}</p>
+              <p lang={(line.language && SPOKEN_LANGUAGES[line.language]) || LANGUAGES[request.callLanguage].tag}>{line.text}</p>
               {line.meaning && <p className="hint" lang={LANGUAGES[request.reportLanguage].tag}>{line.meaning}</p>}
             </li>
           ))}

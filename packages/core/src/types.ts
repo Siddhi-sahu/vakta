@@ -41,7 +41,9 @@ export type CallStatus =
   | "no_answer"
   | "busy"
   | "dropped"
-  | "failed";
+  | "failed"
+  /** We couldn't find out if the phone rang. */
+  | "unsure";
 
 export type FinalStatus = Exclude<CallStatus, "ringing" | "connected">;
 
@@ -50,6 +52,8 @@ export interface TranscriptLine {
   text: string;
   /** The line in the user's language, or null when it is the same language. */
   meaning: string | null;
+  /** Sarvam's name for the language spoken. Only real calls have it, because Veer can switch language on those. */
+  language?: string | null;
 }
 
 export interface CallReport {
@@ -66,13 +70,18 @@ export interface CallReport {
 /** A request as the browser sees it, without the phone number. */
 export type PublicRequest = Omit<CallRequest, "phoneNumber">;
 
-/** One finished call. Only the end of the phone number is included. */
+/** One call that was started. Only the end of the phone number is included. */
 export interface CallRecord {
   id: string;
   createdAt: string;
   request: PublicRequest;
   phoneLast4: string;
-  status: FinalStatus;
+  /** `ringing` and `connected` only happen on real calls. */
+  status: CallStatus;
+  /** False for a practice call, where Sarvam 105B plays the other person. */
+  real: boolean;
+  /** When a real call was sent to Sarvam. */
+  startedAt: string | null;
   /** Null when nobody answered, or when the report could not be written. */
   report: CallReport | null;
   lines: TranscriptLine[];
@@ -97,5 +106,7 @@ export interface PreparedCall {
   id: string;
   request: PublicRequest;
   phoneLast4: string;
+  /** True when it follows up a practice call. Made-up terms must never reach a real person. */
+  practiceOnly: boolean;
   plan: CallPlan;
 }
