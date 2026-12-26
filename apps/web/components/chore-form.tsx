@@ -1,6 +1,6 @@
 "use client";
 
-import { LANGUAGE_CODES, LANGUAGES, LIMITS, maskPhone, toIndianMobile, type PlanInput } from "@vakta/core";
+import { LANGUAGE_CODES, LANGUAGES, LIMITS, maskPhone, showPhone, toIndianMobile, type PlanInput, type SpokenRequest } from "@vakta/core";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Icon } from "./icons";
 import { useLanguage } from "./language";
@@ -28,6 +28,22 @@ export function ChoreForm({ initial, question, problem, focus, busy, onReady }: 
   const [callLanguage, setCallLanguage] = useState(initial.callLanguage);
   const [userName, setUserName] = useState(initial.userName);
   const [missing, setMissing] = useState<Set<Field>>(new Set());
+
+  /** Fills in what was said, keeps the rest, and says what to do next. */
+  function fill(spoken: SpokenRequest): string {
+    // A second recording adds to the message, so nothing already said is lost.
+    if (spoken.chore) setChore((old) => (old.trim() ? `${old.trim()} ${spoken.chore}` : spoken.chore!).slice(0, LIMITS.chore));
+    if (spoken.contactName) setContactName(spoken.contactName);
+    // An unclear number clears the old one, or a failed correction would still call the wrong person.
+    if (spoken.phoneNumber || spoken.badNumber) setPhone(spoken.phoneNumber ? showPhone(spoken.phoneNumber) : "");
+    if (spoken.callLanguage) setCallLanguage(spoken.callLanguage);
+    setMissing(new Set());
+    if (spoken.badNumber) return t.heardBadNumber;
+    if (!spoken.chore && !chore.trim()) return t.stillNeed.chore;
+    if (!spoken.contactName && !contactName.trim()) return t.stillNeed.contactName;
+    if (!spoken.phoneNumber && !phone.trim() && !initial.fromCallId) return t.stillNeed.phone;
+    return t.micDone;
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -67,7 +83,7 @@ export function ChoreForm({ initial, question, problem, focus, busy, onReady }: 
         <Title focus={focus}>{t.followTitle[initial.callType]}</Title>
         {initial.approved
           ? <Terms label={t.approvedTerms}>{initial.approved}</Terms>
-          : <Mic onText={(text) => setChore((old) => (old.trim() ? `${old.trim()} ${text}` : text).slice(0, LIMITS.chore))} />}
+          : <Mic onSpoken={fill} />}
       </>}>
         {problem}
         {question && <p className="question" role="alert"><Icon name="alert" />{question}</p>}

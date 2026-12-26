@@ -13,9 +13,10 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 ## Try it
 
 1. Open https://web-flame-six-50.vercel.app and sign in with Google.
-2. Speak or type what the call is about, and add a name and an Indian mobile number.
-3. Choose **Practice**. No phone rings, and Sarvam plays the other person.
-4. For a **real phone call**, ask us for the passcode. Only call someone who knows you.
+2. Tap the mic and say it all at once: "Call Ramesh on 98…, and ask if he can fix the tap on Saturday." The form fills itself. You can also type.
+3. Check the phone number and prepare the call.
+4. Choose **Practice**. No phone rings, and Sarvam plays the other person.
+5. For a **real phone call**, ask us for the passcode. Only call someone who knows you.
 
 ## Why
 
@@ -23,7 +24,7 @@ Many people in India live in cities where they don't speak the local language. T
 
 ## How it will work
 
-1. You type or speak the chore, and enter who to call and the language they speak.
+1. You say who to call, their number and what to ask. The app fills in the form. You can also type it.
 2. The app shows the agent's opening line and what it will try to settle. Nothing is dialled until you approve it.
 3. The agent makes the call and holds the conversation.
 4. You see done, partly done or not done, a short summary, any agreed details, and the transcript.
@@ -39,7 +40,8 @@ The screens are in Hindi and English, and a call starts in one of those. On a re
 
 | Step | Sarvam product |
 | --- | --- |
-| Turn a spoken chore into text | Saaras speech to text |
+| Turn a spoken request into text | Saaras speech to text |
+| Pick out the name and the chore from it | Sarvam 105B |
 | Read the check and result screens aloud | Bulbul text to speech |
 | Turn the chore into a call plan and opening line | Sarvam 105B |
 | Hold the live conversation | Voice Agents |

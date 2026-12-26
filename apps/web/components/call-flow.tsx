@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  CALL_HOURS, isRunning, LANGUAGES, maskPhone, SCENARIOS,
+  CALL_HOURS, isRunning, LANGUAGES, maskPhone, SCENARIOS, showPhone,
   type CallRecord, type CallType, type PlanInput, type PreparedCall, type Scenario,
 } from "@vakta/core";
 import { useState } from "react";
@@ -129,7 +129,7 @@ function Flow({ initial }: { initial: Draft }) {
       );
     case "check":
       return (
-        <Check call={step.call} onEdit={() => go({ name: "chore", question: null })} onApprove={(scenario) => approve(step.call, scenario)}
+        <Check call={step.call} phoneNumber={draft.phoneNumber} onEdit={() => go({ name: "chore", question: null })} onApprove={(scenario) => approve(step.call, scenario)}
           onDial={(passcode) => dial(step.call, passcode)} busy={busy} problem={problem} onKind={() => setProblem(null)} />
       );
     case "call":
@@ -150,8 +150,8 @@ function Flow({ initial }: { initial: Draft }) {
   }
 }
 
-function Check({ call, problem, busy, onApprove, onDial, onKind, onEdit }: {
-  call: PreparedCall; problem: Problem | null; busy: boolean;
+function Check({ call, phoneNumber, problem, busy, onApprove, onDial, onKind, onEdit }: {
+  call: PreparedCall; phoneNumber: string | null; problem: Problem | null; busy: boolean;
   onApprove: (scenario: Scenario) => void; onDial: (passcode: string) => void; onKind: () => void; onEdit: () => void;
 }) {
   const { t } = useLanguage();
@@ -163,9 +163,11 @@ function Check({ call, problem, busy, onApprove, onDial, onKind, onEdit }: {
   const kind = real ? "phone_call" : "practice_call";
   const heading = plan.callType === "confirm" ? t.willConfirm : t.willSettle;
   const aloud = [
+    // Read digit by digit, so a wrong number can be heard before anyone is called.
+    phoneNumber && t.numberAloud(request.contactName, phoneNumber.slice(3).split("").join(" ")),
     plan.openingLineMeaning ?? plan.openingLine, `${heading}:`, `${(request.approved ? [request.approved] : plan.goalsForUser).join(", ")}.`,
     t.promise[plan.callType],
-  ].join(" ");
+  ].filter(Boolean).join(" ");
 
   return (
     <Screen board={<>
@@ -175,7 +177,7 @@ function Check({ call, problem, busy, onApprove, onDial, onKind, onEdit }: {
       <Listen text={aloud} language={request.reportLanguage} />
     </>}>
       {problem && <ProblemNote problem={problem} limit={t.limits[kind](DAILY_LIMITS[kind])} />}
-      <p className="callee"><Icon name="phone" /><span>{t.calling} <b>{request.contactName}</b><br />{maskPhone(call.phoneLast4)}</span></p>
+      <p className="callee"><Icon name="phone" /><span>{t.calling} <b>{request.contactName}</b><br />{phoneNumber ? showPhone(phoneNumber) : maskPhone(call.phoneLast4)}</span></p>
       <p className="task">{plan.task}</p>
       <h2>{heading}</h2>
       {request.approved

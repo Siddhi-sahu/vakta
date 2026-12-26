@@ -1,7 +1,7 @@
 // Runs against live Sarvam with made-up words, and uses a few credits. Start it by hand: npm run test:live
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nameLanguages, planCall, practiceCall, translateLines, writeReport, type CallRequest, type Language } from "../packages/core/src/index.ts";
+import { nameLanguages, planCall, sortSpoken, practiceCall, translateLines, writeReport, type CallRequest, type Language } from "../packages/core/src/index.ts";
 import { createSarvam } from "../packages/sarvam/src/index.ts";
 
 process.loadEnvFile(new URL("../.env", import.meta.url));
@@ -29,6 +29,28 @@ for (const [chore, spoken, read] of [
     for (const line of [plan.openingLine, plan.openingLineMeaning ?? ""]) assert.ok(!/के बारे में.*के बारे में|about.*about| my |मेर[ाेी]|राकेश/.test(line), line);
     assert.equal(DEVANAGARI.test(plan.goals.join()), spoken === "hi");
     assert.equal(DEVANAGARI.test(plan.goalsForUser.join()), read === "hi");
+  });
+}
+
+const NUMBER = "+919800123456";
+for (const [said, tag, name, chore, language] of [
+  ["रमेश को फ़ोन करो, नंबर है नौ आठ शून्य शून्य, एक दो तीन, चार पाँच छह। उससे पूछो कि शनिवार को नल ठीक करने आ सकता है क्या, और कितने पैसे लेगा।", "hi-IN", /^रमेश$/, /शनिवार.*(पैसे|कितने)/, null],
+  ["मेरे मकान मालिक सुरेश जी को बता दो कि गीज़र खराब है। उनका नंबर अट्ठानवे शून्य शून्य बारह चौंतीस छप्पन है।", "hi-IN", /^सुरेश$/, /गीज़र/, null],
+  ["Call Ramesh on nine eight zero zero, one two three, four five six, talk to him in Hindi, and ask if he can come on Saturday at eleven for five hundred rupees.", "en-IN", /^Ramesh$/, /Saturday.*(11|eleven).*(500|five hundred)/i, "hi"],
+  ["Ask the plumber if he can come tomorrow. The number is nine eight zero zero, one two three, four five six.", "en-IN", /plumber/i, /tomorrow/i, null],
+  ["उनका नंबर है नौ आठ शून्य शून्य, एक दो तीन, चार पाँच छह।", "hi-IN", null, null, null],
+] as [string, string, RegExp | null, RegExp | null, Language | null][]) {
+  test(`fills the form from speech: ${said.slice(0, 40)}`, async () => {
+    const audio = await sarvam.speak(said, tag);
+    const spoken = await sortSpoken(sarvam, await sarvam.transcribe(new Blob([audio], { type: "audio/mpeg" })));
+    show(spoken);
+    assert.equal(spoken.phoneNumber, NUMBER);
+    assert.equal(spoken.callLanguage, language);
+    if (name) assert.match(spoken.contactName ?? "", name);
+    else assert.equal(spoken.contactName, null);
+    if (chore) assert.match(spoken.chore ?? "", chore);
+    else assert.equal(spoken.chore, null);
+    assert.ok(!/\d{4}|…/.test(spoken.chore ?? ""), "the number stays out of the message");
   });
 }
 

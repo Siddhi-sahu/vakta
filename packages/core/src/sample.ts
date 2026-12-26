@@ -4,6 +4,10 @@ import type { CallPlan, CallRecord, CallRequest, CallType, FinalStatus, Transcri
 
 type Both = Record<Language, string>;
 
+export const SAMPLE_CONTACT: Both = { hi: "रमेश", en: "Ramesh" };
+/** Only used in rehearsals, where nothing can ring. */
+export const SAMPLE_PHONE = "+919999999999";
+
 /** How a sample call can end, including every unhappy state. */
 export const SCENARIOS = [
   "answered", "partly", "refused", "no_answer", "busy", "dropped", "silent", "failed", "report_failed",
@@ -15,7 +19,6 @@ export const SAMPLE_CHORE: Both = {
   hi: "रसोई का नल टपक रहा है। प्लंबर से पूछो कि शनिवार सुबह आ सकता है क्या, और कितने पैसे लेगा।",
   en: "The kitchen tap is leaking. Ask the plumber if he can come on Saturday morning, and what he will charge.",
 };
-export const SAMPLE_CONTACT: Both = { hi: "रमेश", en: "Ramesh" };
 
 const OPENING: Record<CallType, (user: string) => Both> = {
   ask_info: (user) => ({

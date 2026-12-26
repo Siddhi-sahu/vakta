@@ -1,5 +1,6 @@
 "use client";
 
+import type { SpokenRequest } from "@vakta/core";
 import { useEffect, useRef, useState } from "react";
 import { DAILY_LIMITS } from "@/lib/limits";
 import type { Problem } from "@/lib/problem";
@@ -11,10 +12,12 @@ import { useLanguage } from "./language";
 const LIMIT = 28;
 type State = "idle" | "waiting" | "recording" | "writing" | "done" | "stopped" | "blocked" | "missing" | Problem;
 
-export function Mic({ onText }: { onText: (text: string) => void }) {
+export function Mic({ onSpoken }: { onSpoken: (spoken: SpokenRequest) => string }) {
   const { t, language } = useLanguage();
   const api = useApi();
   const [state, setState] = useState<State>("idle");
+  /** What to do next, once the form has been filled. */
+  const [next, setNext] = useState("");
   const [left, setLeft] = useState(LIMIT);
   const recorder = useRef<MediaRecorder | null>(null);
   const mounted = useRef(true);
@@ -33,9 +36,9 @@ export function Mic({ onText }: { onText: (text: string) => void }) {
     recorder.current = null;
     setState("writing");
     try {
-      const text = await api.transcribe(await stop(current), language);
+      const spoken = await api.transcribe(await stop(current), language);
       if (!mounted.current) return;
-      onText(text);
+      setNext(onSpoken(spoken));
       setState(reason);
     } catch (error) {
       if (mounted.current) setState(problemOf(error));
@@ -70,8 +73,8 @@ export function Mic({ onText }: { onText: (text: string) => void }) {
       case "idle": case "recording": return "";
       case "waiting": return t.micWaiting;
       case "writing": return t.micWriting;
-      case "done": return api.rehearsal ? t.micSample : t.micDone;
-      case "stopped": return `${t.micLimit} ${api.rehearsal ? t.micSample : t.micDone}`;
+      case "done": return api.rehearsal ? `${t.micSample} ${next}` : next;
+      case "stopped": return `${t.micLimit} ${next}`;
       case "blocked": return t.micBlocked;
       case "missing": return t.micMissing;
       case "limit": return t.limits.recording(DAILY_LIMITS.recording);
@@ -87,6 +90,7 @@ export function Mic({ onText }: { onText: (text: string) => void }) {
         {recording ? t.stop : t.speak}
       </button>
       {recording && <p className="mic-time" role="timer">{t.micSeconds(left)}</p>}
+      {state === "idle" && <p className="hint">{t.micHint}</p>}
       <p role="status">{message()}</p>
     </div>
   );

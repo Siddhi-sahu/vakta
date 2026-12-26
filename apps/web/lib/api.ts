@@ -1,15 +1,15 @@
 "use client";
 
 import {
-  lastFour, sampleCall, samplePlan, SAMPLE_CHORE,
-  type CallRecord, type CallRequest, type Language, type PlanInput, type PreparedCall, type Scenario,
+  lastFour, sampleCall, samplePlan, SAMPLE_CHORE, SAMPLE_CONTACT, SAMPLE_PHONE,
+  type CallRecord, type CallRequest, type Language, type PlanInput, type PreparedCall, type Scenario, type SpokenRequest,
 } from "@vakta/core";
 import { ApiProblem, isProblem } from "./problem";
 
 /** Everything the screens ask for. A rehearsal answers from sample data, without a server. */
 export interface Api {
   rehearsal: boolean;
-  transcribe(audio: Blob, language: Language): Promise<string>;
+  transcribe(audio: Blob, language: Language): Promise<SpokenRequest>;
   /** Null when the browser's own voice should be used. */
   speak: ((text: string, language: Language) => Promise<Blob>) | null;
   plan(input: PlanInput): Promise<PreparedCall>;
@@ -38,9 +38,9 @@ const read = async <T>(response: Promise<Response>) => (await response).json() a
 
 export const serverApi: Api = {
   rehearsal: false,
-  transcribe: async (audio) => (await read<{ text: string }>(send("/api/transcribe", {
+  transcribe: (audio) => read(send("/api/transcribe", {
     method: "POST", headers: { "content-type": audio.type.split(";")[0] || "audio/webm" }, body: audio,
-  }))).text,
+  })),
   speak: async (text, language) => (await send("/api/speak", post({ text, language }))).blob(),
   plan: (input) => read(send("/api/plan", post(input))),
   call: (id, scenario) => read(send("/api/calls", post({ id, scenario }))),
@@ -78,7 +78,9 @@ async function find(id: string): Promise<CallRecord> {
 
 export const rehearsalApi: Api = {
   rehearsal: true,
-  transcribe: async (_audio, language) => SAMPLE_CHORE[language],
+  transcribe: async (_audio, language) => ({
+    chore: SAMPLE_CHORE[language], contactName: SAMPLE_CONTACT[language], phoneNumber: SAMPLE_PHONE, badNumber: false, callLanguage: null,
+  }),
   speak: null,
   async plan({ fromCallId, ...input }) {
     const earlier = fromCallId ? await find(fromCallId) : null;

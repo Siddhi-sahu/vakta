@@ -5,6 +5,9 @@ export function toIndianMobile(input: string): string | null {
   return match ? `+91${match[1]}` : null;
 }
 
+/** Written in two halves, so it is easy to check. */
+export const showPhone = (phone: string): string => phone.replace(/^\+91(\d{5})(\d{5})$/, "+91 $1 $2");
+
 export const lastFour = (phone: string): string => phone.slice(-4);
 
 export function maskPhone(lastFourDigits: string): string {
