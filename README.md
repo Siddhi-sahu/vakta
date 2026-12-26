@@ -8,7 +8,7 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 
 ## Status
 
-**26 December 2026.** The app can place real phone calls, but we have only tested that part against a fake phone service. Everything else runs on live Sarvam, including practice calls, where Sarvam 105B plays the other person and no phone rings.
+**26 December 2026.** The app places real phone calls and reports back. We tested it with two real calls to our own phone: one in Hindi, and one that switched from Hindi to English. There are also practice calls, where Sarvam 105B plays the other person and no phone rings.
 
 ## Why
 
@@ -26,7 +26,7 @@ There are two ways to make the call. Both use the same agent and the same result
 - **Phone call:** the agent rings a real number.
 - **Browser call:** someone plays the other person through the laptop's microphone. This is the backup if a calling number isn't ready.
 
-The screens are in Hindi and English, and a call starts in one of those. On a real call, the agent is told to switch if the other person speaks Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu. You get the report and a translation in your own language. We haven't tested switching on a real call yet.
+The screens are in Hindi and English, and a call starts in one of those. On a real call, the agent is told to switch if the other person speaks Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu. You get the report and a translation in your own language. On a real call we have only tested switching to English so far.
 
 ## Where Sarvam is used
 

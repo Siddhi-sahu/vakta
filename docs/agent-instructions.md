@@ -3,7 +3,7 @@
 Paste these into the agent in Sarvam's dashboard, then commit a new version and update `SARVAM_APP_VERSION`.
 Where you see `{{name}}`, type `@` in the editor and pick the variable.
 
-**Status:** tested on one real call on 26 December, in Hindi. The rules on asking the time and waiting for a yes were added after it, and are not tested yet.
+**Status:** tested on two real calls on 26 December. On the second, with these exact rules, Veer switched from Hindi to English, asked for the time and price separately, and waited for a yes to each. Other languages and corrections are not tested yet.
 
 ## Settings
 
