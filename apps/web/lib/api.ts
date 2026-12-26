@@ -14,6 +14,8 @@ export interface Api {
   speak: ((text: string, language: Language) => Promise<Blob>) | null;
   plan(input: PlanInput): Promise<PreparedCall>;
   call(id: string, scenario: Scenario): Promise<CallRecord>;
+  /** Rings a real phone. Each plan can only do this once, however often it is sent. */
+  dial(id: string, passcode: string): Promise<CallRecord>;
   list(): Promise<CallRecord[]>;
   find(id: string): Promise<CallRecord>;
   remove(id: string): Promise<void>;
@@ -42,6 +44,7 @@ export const serverApi: Api = {
   speak: async (text, language) => (await send("/api/speak", post({ text, language }))).blob(),
   plan: (input) => read(send("/api/plan", post(input))),
   call: (id, scenario) => read(send("/api/calls", post({ id, scenario }))),
+  dial: (id, passcode) => read(send(`/api/calls/${encodeURIComponent(id)}/dial`, post({ passcode }))),
   list: () => read(send("/api/calls")),
   find: (id) => read(send(`/api/calls/${encodeURIComponent(id)}`)),
   remove: async (id) => void (await send(`/api/calls/${encodeURIComponent(id)}`, { method: "DELETE" })),
@@ -86,7 +89,7 @@ export const rehearsalApi: Api = {
     prepared.set(id, { ...full, phoneLast4 });
     const { phoneNumber: _hidden, ...request } = full;
     void _hidden;
-    return { id, request, phoneLast4, plan: samplePlan(full) };
+    return { id, request, phoneLast4, practiceOnly: true, plan: samplePlan(full) };
   },
   async call(id, scenario) {
     const request = prepared.get(id);
@@ -95,6 +98,9 @@ export const rehearsalApi: Api = {
     const call = { ...sampleCall(rest, scenario, id, new Date().toISOString()), phoneLast4 };
     save([call, ...saved()]);
     return call;
+  },
+  dial: async () => {
+    throw new ApiProblem("invalid");
   },
   list: async () => saved(),
   find,

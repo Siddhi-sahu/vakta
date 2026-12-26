@@ -8,7 +8,7 @@ export const maxDuration = 60;
 
 export const GET = privateRoute(async (user) => Response.json(await listCalls(user.id)));
 
-/** Runs a practice call from an approved plan. Phase 4 adds real calls. */
+/** Runs a practice call from an approved plan. Real calls go through [id]/dial. */
 export const POST = privateRoute(async (user, request) => {
   const { id, scenario } = await readJson(request);
   if (!isId(id) || !SCENARIOS.includes(scenario as Scenario)) throw new ApiProblem("invalid");

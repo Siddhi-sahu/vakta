@@ -1,7 +1,7 @@
 // Runs against live Sarvam with made-up words, and uses a few credits. Start it by hand: npm run test:live
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { planCall, practiceCall, translateLines, writeReport, type CallRequest, type Language } from "../packages/core/src/index.ts";
+import { nameLanguages, planCall, practiceCall, translateLines, writeReport, type CallRequest, type Language } from "../packages/core/src/index.ts";
 import { createSarvam } from "../packages/sarvam/src/index.ts";
 
 process.loadEnvFile(new URL("../.env", import.meta.url));
@@ -58,7 +58,9 @@ for (const [name, call] of Object.entries(CALLS)) for (const spoken of ["hi", "e
     assert.equal(report.outcome, call.outcome);
     assert.equal(report.offer !== null, call.offer);
     assert.equal(DEVANAGARI.test(report.summary), read === "hi");
-    assert.ok(!/the user|उपयोगकर्ता|[{}]\w|assistant called/i.test(JSON.stringify(report)), "speaks to the user");
+    assert.ok(!/the user|उपयोगकर्ता|[{}]\w/i.test(JSON.stringify(report)), "speaks to the user");
+    if (name === "wrong person") assert.match(report.headline, /^(It was a wrong number|यह गलत नंबर था)$/);
+    else assert.ok(!/wrong number|गलत नंबर/.test(report.headline), "not a wrong number");
     if (call.offer) assert.match(report.offer!, /500|पाँच सौ|पांच सौ|five hundred/i);
     if (call.offer) assert.ok(!/(?<![Nn]othing (has )?)(been|is|are) (confirmed|booked)|पक्का हो गया|बुक हो गया/.test(report.summary), "nothing is booked yet");
     assert.ok(translated.every((line) => line.meaning));
@@ -76,12 +78,30 @@ for (const read of ["hi", "en"] as const) {
   test(`practises a confirmation (${read} user)`, async () => {
     const approved = read === "hi" ? "शनिवार सुबह 11 बजे, कुल 500 रुपये" : "Saturday at 11 AM, ₹500 in total";
     const asked = request(PLUMBER[read], "hi", read, { callType: "confirm", approved });
-    const { report, lines } = await practiceCall(sarvam, asked, await planCall(sarvam, asked), "answered");
+    const plan = await planCall(sarvam, asked);
+    assert.ok(!/पुष्टि|confirm/i.test(plan.openingLine), plan.openingLine);
+    const { report, lines } = await practiceCall(sarvam, asked, plan, "answered");
     show(report, lines);
     assert.equal(report?.outcome, "done");
     assert.equal(report.offer, null);
     assert.ok(!/accept|approve|decide|स्वीकार|मंज़ूर|फ़ैसला|फैसला/i.test(report.nextStep), report.nextStep);
     assert.ok(!lines.some((line) => line.who === "agent" && /फ़ैसला|फैसला|तय करेंगी/.test(line.text)), "nothing left to decide");
+  });
+}
+
+const TAMIL = [["agent", "नमस्ते, क्या आप शनिवार सुबह आ सकते हैं, और कितने पैसे लगेंगे?"], ["contact", "எனக்கு இந்தி தெரியாது, தமிழில் பேசுங்கள்."], ["agent", "சரி. சனிக்கிழமை காலை குழாய் சரிசெய்ய வர முடியுமா? எவ்வளவு ஆகும்?"], ["contact", "காலை பதினோரு மணிக்கு வருகிறேன். ஐநூறு ரூபாய் ஆகும்."], ["agent", "சரி, ஆஷாவிடம் சொல்கிறேன். நன்றி."]] as const;
+const BENGALI = [["agent", "नमस्ते, क्या आप शनिवार सुबह आ सकते हैं, और कितने पैसे लगेंगे?"], ["contact", "আমি হিন্দি বুঝি না, বাংলায় বলুন।"], ["agent", "ঠিক আছে। শনিবার সকালে কল সারাতে আসতে পারবেন? কত লাগবে?"], ["contact", "সকাল এগারোটায় আসব। পাঁচশো টাকা লাগবে।"], ["agent", "ঠিক আছে, আশাকে জানাব। ধন্যবাদ।"]] as const;
+for (const [name, said] of [["Tamil", TAMIL], ["Bengali", BENGALI]] as const) for (const read of ["hi", "en"] as const) {
+  test(`reports a call that switched to ${name} (${read} user)`, async () => {
+    const asked = request(PLUMBER[read], "hi", read);
+    const lines = nameLanguages(said.map(([who, text]) => ({ who, text, language: null })));
+    const [report, translated] = await Promise.all([writeReport(sarvam, asked, lines), translateLines(sarvam, asked, lines)]);
+    show(report, translated.map((line) => line.meaning));
+    assert.equal(report.outcome, "done");
+    assert.match(report.offer!, /500|पाँच सौ|पांच सौ|five hundred/i);
+    assert.match(report.offer!, /11|ग्यारह|eleven/i);
+    assert.equal(DEVANAGARI.test(report.headline), read === "hi");
+    assert.ok(translated.slice(1).every((line) => line.meaning && DEVANAGARI.test(line.meaning) === (read === "hi")));
   });
 }
 

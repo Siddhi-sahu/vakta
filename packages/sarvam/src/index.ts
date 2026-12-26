@@ -1,5 +1,7 @@
 // The only code that talks to Sarvam's model APIs. Docs: https://docs.sarvam.ai/llms.txt
 
+export * from "./calls.ts";
+
 const BASE = "https://api.sarvam.ai";
 
 /** Voices from Sarvam's best practices page, by language tag. */

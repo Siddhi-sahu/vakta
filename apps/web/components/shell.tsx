@@ -24,7 +24,7 @@ export function Shell({ signedIn, children }: { signedIn: boolean; children: Rea
           </nav>
         )}
       </header>
-      {signedIn && <p className="sample">{rehearsal ? t.sampleData : t.practice}</p>}
+      {signedIn && rehearsal && <p className="sample">{t.sampleData}</p>}
       <main>{children}</main>
     </div>
   );

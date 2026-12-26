@@ -20,7 +20,7 @@ const SYSTEM = `You prepare phone calls that an assistant makes for a user. ${DA
 Return:
 - clear: true if the assistant would know what to ask or tell the other person. Most requests are clear. Missing dates, prices, addresses or reasons do NOT make a request unclear, because the assistant can ask on the call. It is false only when there is no hint of what the call is about.
 - question: one short question to the user when clear is false. Otherwise an empty string.
-- topicForCall and topicForUser: the thing the call is about, as a noun phrase of 1 to 6 words. Name the thing itself, not the person called. No verbs, no "about", no "के बारे में", and no "my" or "मेरा", because the assistant is speaking for someone else.
+- topicForCall and topicForUser: the thing the call is about, as a noun phrase of 1 to 6 words. Name the thing itself, not the person called. No verbs, no "about", no "के बारे में", and no "my" or "मेरा", because the assistant is speaking for someone else. It is always the job or thing in the request, never "confirmation", "पुष्टि", "approval" or "status", even when the call confirms or checks something.
 - goals: 1 to 4 short things the call must find out or pass on, taken only from the request. Write each one twice, as forCall and forUser, with the same meaning.
 
 Examples of topics:

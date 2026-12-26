@@ -11,16 +11,17 @@ import { getSarvam } from "./sarvam";
 import { decrypt, encrypt } from "./secret-text";
 import { settings } from "./settings";
 
+/** Plans and practice calls that were never finished. */
 const UNFINISHED = ["planned", "running"];
-const json = (value: unknown) => value as Prisma.InputJsonValue;
-const phoneKey = () => settings("PHONE_ENCRYPTION_KEY").PHONE_ENCRYPTION_KEY;
+export const json = (value: unknown) => value as Prisma.InputJsonValue;
+export const phoneKey = () => settings("PHONE_ENCRYPTION_KEY").PHONE_ENCRYPTION_KEY;
 
-const finished = (userId: string) => ({ userId, status: { notIn: UNFINISHED }, createdAt: { gte: oldestKept() } });
+const started = (userId: string) => ({ userId, status: { notIn: UNFINISHED }, createdAt: { gte: oldestKept() } });
 
-function toRecord(call: Call): CallRecord {
+export function toRecord(call: Call): CallRecord {
   return {
     id: call.id, createdAt: call.createdAt.toISOString(), phoneLast4: call.phoneLast4,
-    status: call.status as CallRecord["status"],
+    status: call.status as CallRecord["status"], real: call.real, startedAt: call.startedAt?.toISOString() ?? null,
     request: call.request as unknown as PublicRequest,
     report: call.report as unknown as CallReport | null,
     lines: call.lines as unknown as TranscriptLine[],
@@ -34,33 +35,34 @@ async function deleteOld() {
 }
 
 /** Fills in what a follow-up takes from the earlier call. The browser never sends the approved terms itself. */
-async function toRequest(userId: string, input: PlanInput): Promise<CallRequest> {
+async function toRequest(userId: string, input: PlanInput): Promise<{ request: CallRequest; practiceOnly: boolean }> {
   const { fromCallId, ...rest } = input;
   const request: CallRequest = { ...rest, approved: null, route: "phone" };
-  if (!fromCallId) return request;
-  const earlier = await getDb().call.findFirst({ where: { ...finished(userId), id: fromCallId } });
+  if (!fromCallId) return { request, practiceOnly: false };
+  const earlier = await getDb().call.findFirst({ where: { ...started(userId), id: fromCallId } });
   if (!earlier) throw new ApiProblem("not_found");
   request.phoneNumber ??= decrypt(earlier.phone, phoneKey(), userId);
   if (request.callType === "confirm") {
     request.approved = toRecord(earlier).report?.offer ?? null;
     if (!request.approved) throw new ApiProblem("invalid");
   }
-  return request;
+  // Asking again is fine, but nobody real agreed to what was said in a practice call.
+  return { request, practiceOnly: !earlier.real && request.callType !== "ask_info" };
 }
 
-/** Plans a call and saves it. Nothing is dialled until `makeCall` gets its id. */
+/** Plans a call and saves it. Nothing is dialled until `dialCall` gets its id. */
 export async function prepareCall(userId: string, input: PlanInput): Promise<PreparedCall> {
-  const request = await toRequest(userId, input);
+  const { request, practiceOnly } = await toRequest(userId, input);
   const plan = await planCall(getSarvam(), request);
   const { phoneNumber, ...saved } = request;
   if (!phoneNumber) throw new ApiProblem("invalid");
   const phoneLast4 = lastFour(phoneNumber);
-  if (!plan.clear) return { id: "", request: saved, phoneLast4, plan };
+  if (!plan.clear) return { id: "", request: saved, phoneLast4, practiceOnly, plan };
   const { id } = await getDb().call.create({
-    data: { userId, status: "planned", request: json(saved), phone: encrypt(phoneNumber, phoneKey(), userId), phoneLast4, plan: json(plan) },
+    data: { userId, status: "planned", request: json(saved), phone: encrypt(phoneNumber, phoneKey(), userId), phoneLast4, practiceOnly, plan: json(plan) },
     select: { id: true },
   });
-  return { id, request: saved, phoneLast4, plan };
+  return { id, request: saved, phoneLast4, practiceOnly, plan };
 }
 
 export async function makePracticeCall(userId: string, id: string, scenario: Scenario): Promise<CallRecord> {
@@ -89,16 +91,17 @@ export async function makePracticeCall(userId: string, id: string, scenario: Sce
 
 export async function listCalls(userId: string): Promise<CallRecord[]> {
   await deleteOld().catch(() => {});
-  return (await getDb().call.findMany({ where: finished(userId), orderBy: { createdAt: "desc" }, take: 100 })).map(toRecord);
+  return (await getDb().call.findMany({ where: started(userId), orderBy: { createdAt: "desc" }, take: 100 })).map(toRecord);
 }
 
-export async function findCall(userId: string, id: string): Promise<CallRecord> {
-  const call = await getDb().call.findFirst({ where: { ...finished(userId), id } });
+export async function findCall(userId: string, id: string): Promise<Call> {
+  const call = await getDb().call.findFirst({ where: { ...started(userId), id } });
   if (!call) throw new ApiProblem("not_found");
-  return toRecord(call);
+  return call;
 }
 
 export async function removeCall(userId: string, id: string): Promise<void> {
-  const { count } = await getDb().call.deleteMany({ where: { ...finished(userId), id } });
+  // A call in progress stays, or its result would have nowhere to go.
+  const { count } = await getDb().call.deleteMany({ where: { ...started(userId), id, NOT: { status: "ringing" } } });
   if (count === 0) throw new ApiProblem("not_found");
 }

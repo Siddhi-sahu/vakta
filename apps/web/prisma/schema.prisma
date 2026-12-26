@@ -72,24 +72,32 @@ model Verification {
   @@map("verification")
 }
 
-/// One prepared call. It is `planned` until the user approves it, then `running`, then a final CallStatus.
+/// One prepared call. It is `planned` until the user approves it, then `running` for practice or `ringing` for a real call, then a FinalStatus.
 model Call {
-  id         String   @id @default(uuid())
-  userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt  DateTime @default(now())
-  status     String
+  id           String    @id @default(uuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime  @default(now())
+  status       String
   /// PublicRequest. Never holds the phone number.
-  request    Json
+  request      Json
   /// Encrypted with PHONE_ENCRYPTION_KEY.
-  phone      String
-  phoneLast4 String
+  phone        String
+  phoneLast4   String
   /// CallPlan
-  plan       Json
+  plan         Json
   /// CallReport, or null
-  report     Json?
+  report       Json?
   /// TranscriptLine[]
-  lines      Json     @default("[]")
+  lines        Json      @default("[]")
+  real         Boolean   @default(false)
+  /// Follows up a practice call, so its made-up terms must never reach a real person.
+  practiceOnly Boolean   @default(false)
+  /// When a real call was sent to Sarvam, and Sarvam's ID for it.
+  startedAt    DateTime?
+  attemptId    String?   @unique
+  /// Set while one request looks up a real call.
+  checkedAt    DateTime?
 
   @@index([userId, createdAt])
   @@index([createdAt])

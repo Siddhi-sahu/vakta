@@ -156,3 +156,7 @@ dd { margin: 0; font-weight: 500; }
 @media (prefers-reduced-motion: reduce) {
   .handset { animation: none; }
 }
+
+.sample-choice .choice label { padding: 0 0.75rem; white-space: nowrap; }
+.choice .hint { flex-basis: 100%; margin: 0; }
+.practice-mark { display: inline-block; padding: 0.35rem 0.9rem; border-radius: 999px; background: var(--soft); font-size: 1rem; }

@@ -95,6 +95,7 @@ export function ChoreForm({ initial, question, problem, focus, busy, onReady }: 
               {LANGUAGES[code].ownName}
             </label>
           ))}
+          <p className="hint">{t.languageHint}</p>
         </fieldset>
         <div className="field">
           <label htmlFor="userName">{t.yourName}</label>

@@ -2,9 +2,9 @@ import { LANGUAGES } from "./languages.ts";
 import { ask, BadReply, DATA_RULE, needList, needText, object, type Model } from "./model.ts";
 import { translateLines, writeReport } from "./report.ts";
 import { STATUS, type Scenario } from "./sample.ts";
-import type { CallPlan, CallRecord, CallRequest, TranscriptLine } from "./types.ts";
+import type { CallPlan, CallRecord, CallRequest, FinalStatus, TranscriptLine } from "./types.ts";
 
-type Line = Pick<TranscriptLine, "who" | "text">;
+type Line = Pick<TranscriptLine, "who" | "text" | "language">;
 
 const ENDING: Partial<Record<Scenario, string>> = {
   answered: "The contact is helpful and gives a full, specific answer to every goal, inventing realistic times and prices where the goals need them.",
@@ -13,7 +13,7 @@ const ENDING: Partial<Record<Scenario, string>> = {
   dropped: "The contact starts to answer.",
 };
 
-/** Makes up the rest of a call, until phase 4 brings real ones. The result is always labelled as practice. */
+/** Makes up the rest of a practice call. The result is always labelled as practice. */
 async function makeUpLines(model: Model, request: CallRequest, plan: CallPlan, scenario: Scenario): Promise<Line[]> {
   const lines = await ask(model, {
     name: "practice_call",
@@ -42,7 +42,7 @@ The opening line has already been said. Continue with the contact's reply, then 
   return [{ who: "agent", text: plan.openingLine }, ...(scenario === "dropped" ? lines.slice(0, 2) : lines)];
 }
 
-export async function practiceCall(model: Model, request: CallRequest, plan: CallPlan, scenario: Scenario): Promise<Pick<CallRecord, "status" | "report" | "lines">> {
+export async function practiceCall(model: Model, request: CallRequest, plan: CallPlan, scenario: Scenario): Promise<{ status: FinalStatus } & Pick<CallRecord, "report" | "lines">> {
   const status = STATUS[scenario];
   if (scenario === "no_answer" || scenario === "busy" || scenario === "failed") return { status, report: null, lines: [] };
   const said = scenario === "silent" ? [{ who: "agent" as const, text: plan.openingLine }] : await makeUpLines(model, request, plan, scenario);

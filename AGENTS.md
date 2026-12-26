@@ -38,7 +38,9 @@ docs/                Agent instructions to paste into Sarvam
 ## Hard rules
 
 - **Never place a real phone call unless a person asks for that call.** Test with `rehearse` or sample data.
-- Never retry a call request automatically. It could ring someone twice.
+- Never retry a call request automatically. It could ring someone twice. `placeCall()` in `packages/sarvam/src/calls.ts` is the only code that dials, and `dialCall()` in `apps/web/lib/real-call.ts` is the only code that uses it.
+- Terms from a practice call must never reach a real person.
+- When testing the app, replace `fetch` for `apps.sarvam.ai` with a fake, so nothing can ring.
 - Never commit API keys, phone numbers, recordings or real transcripts. This repository is public.
 - Keep API keys on the server. They must never reach the browser.
 - The agent on the call must say it is an automated assistant, and must not agree to prices or dates the user didn't approve.
@@ -46,7 +48,7 @@ docs/                Agent instructions to paste into Sarvam
 
 ## Working rules
 
-- Test in Hindi and English only. Keep the language list in one place, so others can be added later.
+- Screens, and the start of a call, are in Hindi and English only. On a real call the agent can switch to the languages in `SPOKEN_LANGUAGES`. All language lists live in `packages/core/src/languages.ts`.
 - Check Sarvam's docs before using an API: https://docs.sarvam.ai (add `.md` to a page's address for plain text, or see `/llms.txt`). Don't guess field names.
 - Say what was tested, and against what. "Works on sample data" and "works on live Sarvam" are different claims.
 - Keep changes small and within the current phase. Put new ideas in the decisions inbox.
