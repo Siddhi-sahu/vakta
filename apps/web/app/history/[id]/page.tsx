@@ -3,6 +3,6 @@ import { Shell } from "@/components/shell";
 import { requireUser } from "@/lib/user";
 
 export default async function Page({ params }: PageProps<"/history/[id]">) {
-  await requireUser();
-  return <Shell signedIn><PastCall id={(await params).id} /></Shell>;
+  const user = await requireUser();
+  return <Shell user={user}><PastCall id={(await params).id} /></Shell>;
 }

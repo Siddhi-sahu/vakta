@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { test } from "node:test";
 import { indianDay, oldestKept } from "./limits.ts";
-import { decrypt, encrypt } from "./secret-text.ts";
+import { decrypt, encrypt, hasSecret } from "./secret-text.ts";
 
 const key = randomBytes(32).toString("base64");
 
@@ -29,4 +29,12 @@ test("the day changes at midnight in India", () => {
 
 test("keeps calls for 30 days", () => {
   assert.equal(oldestKept(new Date("2026-12-31T00:00:00Z")).toISOString(), "2026-12-01T00:00:00.000Z");
+});
+
+test("the clean-up needs its secret, and is closed when there is none", () => {
+  const secret = "a".repeat(32);
+  assert.equal(hasSecret(`Bearer ${secret}`, secret), true);
+  for (const header of [null, "", secret, "Bearer ", `Bearer ${secret}b`]) assert.equal(hasSecret(header, secret), false);
+  assert.equal(hasSecret("Bearer undefined", undefined), false);
+  assert.equal(hasSecret("Bearer ", ""), false);
 });

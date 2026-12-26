@@ -5,7 +5,7 @@ import {
 } from "@vakta/core";
 import type { Call, Prisma } from "@/generated/prisma/client";
 import { getDb } from "./db";
-import { oldestDraft, oldestKept } from "./limits";
+import { indianDay, oldestDraft, oldestKept } from "./limits";
 import { ApiProblem } from "./problem";
 import { getSarvam } from "./sarvam";
 import { decrypt, encrypt } from "./secret-text";
@@ -28,10 +28,14 @@ export function toRecord(call: Call): CallRecord {
   };
 }
 
-async function deleteOld() {
+/** Also run once a day by /api/cleanup, for days when nobody uses the app. */
+export async function deleteOld() {
   await getDb().call.deleteMany({
     where: { OR: [{ createdAt: { lt: oldestKept() } }, { status: { in: UNFINISHED }, createdAt: { lt: oldestDraft() } }] },
   });
+  const day = { lt: indianDay(oldestKept()) };
+  await getDb().usage.deleteMany({ where: { day } });
+  await getDb().sharedUsage.deleteMany({ where: { day } });
 }
 
 /** Fills in what a follow-up takes from the earlier call. The browser never sends the approved terms itself. */

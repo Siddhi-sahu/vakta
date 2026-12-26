@@ -14,8 +14,11 @@ const latin = Figtree({ subsets: ["latin"], variable: "--latin" });
 const hindi = Mukta({ subsets: ["devanagari"], weight: ["400", "500", "600"], variable: "--hindi" });
 
 export const metadata: Metadata = {
-  title: "Vakta",
-  description: "The phone call you keep putting off, made for you in Hindi or English.",
+  title: { default: "Vakta: the phone call you keep putting off", template: "%s | Vakta" },
+  description: "Say what you need in Hindi or English. Vakta phones the person, talks in their language, and tells you what they said.",
+  applicationName: "Vakta",
+  openGraph: { siteName: "Vakta", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 export const viewport: Viewport = { themeColor: "#FAFAF9" };
 

@@ -8,7 +8,14 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 
 ## Status
 
-**26 December 2026.** The app places real phone calls and reports back. We tested it with two real calls to our own phone: one in Hindi, and one that switched from Hindi to English. There are also practice calls, where Sarvam 105B plays the other person and no phone rings.
+**26 December 2026.** Live at https://web-flame-six-50.vercel.app. The app places real phone calls and reports back. We tested it with two real calls to our own phone: one in Hindi, and one that switched from Hindi to English. There are also practice calls, where Sarvam 105B plays the other person and no phone rings.
+
+## Try it
+
+1. Open https://web-flame-six-50.vercel.app and sign in with Google.
+2. Speak or type what the call is about, and add a name and an Indian mobile number.
+3. Choose **Practice**. No phone rings, and Sarvam plays the other person.
+4. For a **real phone call**, ask us for the passcode. Only call someone who knows you.
 
 ## Why
 
@@ -85,16 +92,20 @@ npm run dev
 
 Each approved plan can ring once. Real calls only go out from 9 AM to 9 PM, India time.
 
+**Put it online with Vercel:** set the root folder to `apps/web`, and add the settings from `.env.example`. Use your live address for `BETTER_AUTH_URL`, and add it to Google's redirect addresses too. `CRON_SECRET` lets Vercel run the daily clean-up. Apply database changes with `npm run db:migrate` before you deploy.
+
 `npm test` runs the tests, and `npm run check` checks types and lints. `npm run test:live` tests against live Sarvam and uses a few credits.
 
-Each user gets 5 recordings, 10 read alouds, 5 call plans, 5 practice calls and 3 real calls a day. Change this in [limits.ts](apps/web/lib/limits.ts).
+Each user gets 5 recordings, 10 read alouds, 5 call plans, 5 practice calls and 3 real calls a day. Everyone together gets 15 real calls a day. Change this in [limits.ts](apps/web/lib/limits.ts).
 
 ## Privacy
 
 - The agent says at the start that it is an automated assistant, and who it is calling for.
 - API keys stay on the server.
-- Users see only their own calls, and can delete them. Calls older than 30 days are hidden, then deleted the next time anyone uses the app.
+- Users see only their own calls, and can delete them. Calls older than 30 days are hidden, then deleted by a daily clean-up.
 - Phone numbers are encrypted in the database. The browser only gets the last 4 digits back.
+- Sarvam keeps its own recording and transcript of each real call.
+- The app has a [privacy page](https://web-flame-six-50.vercel.app/privacy) in both languages.
 - Phone numbers and real transcripts are never committed here.
 
 ## In this repository

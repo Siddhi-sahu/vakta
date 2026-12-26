@@ -53,7 +53,8 @@ docs/                Agent instructions to paste into Sarvam
 - Say what was tested, and against what. "Works on sample data" and "works on live Sarvam" are different claims.
 - Keep changes small and within the current phase. Put new ideas in the decisions inbox.
 - Every private page calls `requireUser()` from `apps/web/lib/user.ts` first. Every private API route is wrapped in `privateRoute()` from `apps/web/lib/route.ts`.
-- Anything that spends Sarvam credits goes through `withinLimit()` in `apps/web/lib/usage.ts`. The limits are in `limits.ts`.
+- Anything that spends Sarvam credits goes through `withinLimit()` in `apps/web/lib/usage.ts`. The limits are in `limits.ts`. Real calls also count towards one limit shared by everyone.
+- The local `.env` points at the live database. Tests must use temporary users, clean up after themselves, and never touch the `phone_call` row in `shared_usage`.
 - All words on screen live in `apps/web/lib/copy.ts`, in Hindi and English.
 - Prefer few dependencies. Explain any new one.
 
