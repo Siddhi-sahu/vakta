@@ -1,8 +1,14 @@
+
+
+
 # Vakta
 
 **An agent that makes the phone call you keep putting off, in the other person's language.**
 
 You write the chore in Hindi or English: "ask the plumber to come on Saturday morning", or "tell the landlord the geyser is broken". The agent phones that person, handles the back-and-forth, then tells you what happened, with a transcript.
+
+https://github.com/user-attachments/assets/5943ce89-8e01-4c2c-9dba-2e0442c80497
+
 
 Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), Stop Procrastinating track.
 
